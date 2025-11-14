@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DES Didático - Simulação de Feistel</title>
+
+    <link rel="icon" type="image/png" href="../../logo_azul.png">
+    
+    <script src="../../CSS/tailwind_local.js"></script>
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    
+    <link rel="stylesheet" href="../../CSS/inter_local.css">
+
+    <link rel="stylesheet" href="../../CSS/estilo_main.css">
+    
+</head>
+<body class="index-body">
+    
+    <div id="three-canvas"></div>
+
+    <div class="navbar fixed top-0 left-0 right-0 z-20 shadow-lg navbar-transparent">
+        <div class="navbar-content max-w-7xl mx-auto flex justify-between items-center py-4 px-6 relative z-10">
+            <a href="../index.html" class="flex items-center space-x-2 text-2xl font-bold text-cyan-400 hover:text-cyan-300 transition">
+                <img src="../../logo_azul.png" alt="Logo" class="h-8 w-8">
+                <span>CryptoInfo</span>
+            </a>
+
+            <button id="mobile-menu-toggle" class="p-2 rounded-md hover:bg-slate-700 focus:outline-none focus:ring-2 focus:ring-cyan-400">
+                <svg class="w-6 h-6 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7"></path>
+                </svg>
+            </button>
+        </div>
+    </div>
+
+    <div id="mobile-menu-drawer" class="mobile-menu-drawer transform transform-translate-x-full transition-transform duration-300 hidden">
+        <h3 class="text-2xl font-bold mb-8 text-cyan-400 border-b border-slate-600 pb-2">Menu Principal</h3>
+
+        <ul class="space-y-4 text-xl font-medium">
+            <li><a href="../index.html" class="text-slate-200 hover:text-cyan-400 transition block py-2">Home</a></li>
+            
+            <li class="pt-4"><strong class="text-lg text-cyan-400 block border-t border-slate-600 pt-3">Cifras Simétricas</strong></li>
+            <li><a href="main_des.html" class="text-slate-200 hover:text-cyan-400 transition block py-2 ml-4 text-base">Criptografia DES</a></li>
+            <li><a href="simulacao.html" class="text-slate-200 hover:text-cyan-400 transition block py-2 ml-4 text-base active">Simulação DES Didática</a></li>
+            <li><a href="../Vigenere/vigenere.html" class="text-slate-200 hover:text-cyan-400 transition block py-2 ml-4 text-base">Cifra de Vigenère</a></li>
+            
+            <li class="pt-4"><strong class="text-lg text-cyan-400 block border-t border-slate-600 pt-3">Criptografia de Chave Pública</strong></li>
+            <li><a href="../RSA/rsa.html" class="text-slate-200 hover:text-cyan-400 transition block py-2 ml-4 text-base">Criptografia RSA</a></li>
+            <li><a href="../Extra/extra.html" class="text-slate-200 hover:text-cyan-400 transition block py-2 ml-4 text-base">Diffie-Hellman (DHKE)</a></li>
+
+            <li class="pt-4"><strong class="text-lg text-cyan-400 block border-t border-slate-600 pt-3">Ferramentas de Integridade</strong></li>
+            <li><a href="../Hashing/hashing.html" class="text-slate-200 hover:text-cyan-400 transition block py-2 ml-4 text-base">Funções Hash (SHA/MD5)</a></li>
+
+            <li class="pt-4"><strong class="text-lg text-cyan-400 block border-t border-slate-600 pt-3">Informações Adicionais</strong></li>
+            <li><a href="#" onclick="mostrarAviso('Sobre')" class="text-slate-400 hover:text-cyan-400 transition block py-2 ml-4 text-base">Sobre (Placeholder)</a></li>
+        </ul>
+    </div>
+
+    <div id="mobile-menu-overlay" class="mobile-menu-overlay hidden opacity-0 transition-opacity duration-300" onclick="toggleMenu(false)"></div>
+
+
+    <section class="content-section-card max-w-2xl mx-auto mt-0">
+        <h2>Simulação DES: Estrutura Feistel</h2>
+        <p class="text-slate-300 mb-6">
+            O **DES** (Data Encryption Standard) é um exemplo de Cifra de Feistel. Seu processo envolve 16 rodadas, onde o bloco de dados é dividido em duas metades (L e R) e uma função de rodada é aplicada iterativamente.
+        </p>
+        
+        <p class="text-sm text-slate-400 mb-4">
+            **Foco da Simulação:** Demonstração visual de como o bloco de dados é processado em uma rodada do DES: $L_{i} = R_{i-1}$ e $R_{i} = L_{i-1} \oplus f(R_{i-1}, K_i)$.
+        </p>
+
+        <label for="des-input" class="block mb-2 text-sm font-medium">Mensagem de 8 bits (Placeholder Simples):</label>
+        <input type="text" id="des-input" value="10101010" maxlength="8" class="w-full p-2 bg-slate-800 rounded-md focus:ring-cyan-500 focus:border-cyan-500 border-slate-600 text-center font-mono">
+        
+        <button onclick="startDesSimulation()" class="button-with-shadow w-full mt-4 bg-cyan-600 hover:bg-cyan-500">
+            Iniciar Simulação da Primeira Rodada
+        </button>
+
+        <div id="simulation-output" class="mt-8 p-4 bg-slate-700 rounded-lg shadow-inner">
+            <h3 class="text-xl font-bold text-cyan-400 mb-4">Saída da Simulação</h3>
+            <p class="text-slate-400">Insira a mensagem acima e clique em 'Iniciar' para ver os passos de uma Rodada Feistel.</p>
+        </div>
+    </section>
+
+    <footer class="des-page-footer">
+        <p>© 2024 Demonstração DES para Fins Educacionais</p>
+    </footer>
+
+    <div id="messageBox" class="fixed inset-0 bg-black bg-opacity-70 hidden justify-center items-center p-4" onclick="this.classList.add('hidden')">
+        <div class="bg-slate-700 p-6 rounded-lg shadow-xl max-w-sm w-full" onclick="event.stopPropagation()">
+            <h3 id="messageTitle" class="text-xl font-bold mb-3 text-cyan-400">Informação</h3>
+            <p id="messageText" class="text-slate-200 mb-4"></p>
+            <button onclick="document.getElementById('messageBox').classList.add('hidden')" class="w-full bg-cyan-400 text-slate-900 font-bold py-2 rounded-md hover:bg-cyan-300 transition">Fechar</button>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * Simulação simples de uma rodada DES (apenas placeholders visuais).
+         */
+        function startDesSimulation() {
+            const msg = document.getElementById('des-input').value;
+            const container = document.getElementById('simulation-output');
+
+            // Limpa o conteúdo anterior
+            container.innerHTML = '<h3>Iniciando a Rodada...</h3>';
+            
+            if (msg.length !== 8) {
+                container.innerHTML += '<p class="text-red-400">Erro: A mensagem deve ter exatamente 8 caracteres.</p>';
+                return;
+            }
+
+            // Exemplo de placeholder para os passos da simulação DES
+            const stepsHtml = `
+                <div class="step">
+                    <h4>1. Permutação Inicial (IP)</h4>
+                    <p>64 bits de entrada (L0 R0) transformados. (Exemplo: ${msg})</p>
+                </div>
+                <div class="step">
+                    <h4>2. Função de Rodada (f)</h4>
+                    <p>A sub-chave Ki é gerada e aplicada a R0 (expansão, XOR, S-Boxes, P-Box).</p>
+                </div>
+                <div class="step">
+                    <h4>3. XOR</h4>
+                    <p>O resultado da função f é combinado com L0: R1 = L0 XOR f(R0, K1).</p>
+                </div>
+                <div class="step">
+                    <h4>4. Swap (Troca)</h4>
+                    <p>L1 = R0 (Sem alteração, apenas reatribuição).</p>
+                </div>
+                <p class="mt-4 text-green-400">Rodada 1 Concluída. (L1, R1)</p>
+            `;
+            
+            // Injeta os passos no container
+            setTimeout(() => {
+                container.innerHTML = `<h3 class="text-xl font-bold text-cyan-400 mb-4">Rodada 1 (DES)</h3>` + stepsHtml;
+            }, 1000);
+        }
+        
+        // Expor a função ao escopo global (para o botão)
+        window.startDesSimulation = startDesSimulation;
+    </script>
+    
+    <script src="../../JS/main.js"></script>
+</body>
+</html>

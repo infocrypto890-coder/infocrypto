@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Criptografia DES - Demo</title>
+
+    <link rel="icon" type="image/png" href="../../logo_azul.png">
+    
+    <script src="../../CSS/tailwind_local.js"></script>
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    
+    <link rel="stylesheet" href="../../CSS/inter_local.css">
+
+    <link rel="stylesheet" href="../../CSS/estilo_main.css">
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js"></script>
+    
+</head>
+<body class="index-body">
+
+    <div id="three-canvas"></div>
+
+    <div class="navbar fixed top-0 left-0 right-0 z-20 shadow-lg navbar-transparent">
+        <div class="navbar-content max-w-7xl mx-auto flex justify-between items-center py-4 px-6 relative z-10">
+            <a href="../index.html" class="flex items-center space-x-2 text-2xl font-bold text-cyan-400 hover:text-cyan-300 transition">
+                <img src="../../logo_azul.png" alt="Logo" class="h-8 w-8">
+                <span>CryptoInfo</span>
+            </a>
+
+            <button id="mobile-menu-toggle" class="p-2 rounded-md hover:bg-slate-700 focus:outline-none focus:ring-2 focus:ring-cyan-400">
+                <svg class="w-6 h-6 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7"></path>
+                </svg>
+            </button>
+        </div>
+    </div>
+
+    <div id="mobile-menu-drawer" class="mobile-menu-drawer transform transform-translate-x-full transition-transform duration-300 hidden">
+        <h3 class="text-2xl font-bold mb-8 text-cyan-400 border-b border-slate-600 pb-2">Menu Principal</h3>
+
+        <ul class="space-y-4 text-xl font-medium">
+            <li><a href="../index.html" class="text-slate-200 hover:text-cyan-400 transition block py-2">Home</a></li>
+            
+            <li class="pt-4"><strong class="text-lg text-cyan-400 block border-t border-slate-600 pt-3">Cifras Simétricas</strong></li>
+            <li><a href="main_des.html" class="text-slate-200 hover:text-cyan-400 transition block py-2 ml-4 text-base active">Criptografia DES</a></li>
+            <li><a href="simulacao.html" class="text-slate-200 hover:text-cyan-400 transition block py-2 ml-4 text-base">Simulação DES Didática</a></li>
+            <li><a href="../Vigenere/vigenere.html" class="text-slate-200 hover:text-cyan-400 transition block py-2 ml-4 text-base">Cifra de Vigenère</a></li>
+            
+            <li class="pt-4"><strong class="text-lg text-cyan-400 block border-t border-slate-600 pt-3">Criptografia de Chave Pública</strong></li>
+            <li><a href="../RSA/rsa.html" class="text-slate-200 hover:text-cyan-400 transition block py-2 ml-4 text-base">Criptografia RSA</a></li>
+            <li><a href="../Extra/extra.html" class="text-slate-200 hover:text-cyan-400 transition block py-2 ml-4 text-base">Diffie-Hellman (DHKE)</a></li>
+
+            <li class="pt-4"><strong class="text-lg text-cyan-400 block border-t border-slate-600 pt-3">Ferramentas de Integridade</strong></li>
+            <li><a href="../Hashing/hashing.html" class="text-slate-200 hover:text-cyan-400 transition block py-2 ml-4 text-base">Funções Hash (SHA/MD5)</a></li>
+
+            <li class="pt-4"><strong class="text-lg text-cyan-400 block border-t border-slate-600 pt-3">Informações Adicionais</strong></li>
+            <li><a href="#" onclick="mostrarAviso('Sobre')" class="text-slate-400 hover:text-cyan-400 transition block py-2 ml-4 text-base">Sobre (Placeholder)</a></li>
+        </ul>
+    </div>
+
+    <div id="mobile-menu-overlay" class="mobile-menu-overlay hidden opacity-0 transition-opacity duration-300" onclick="toggleMenu(false)"></div>
+
+
+    <section class="content-section-card max-w-2xl mx-auto mt-0">
+        <h2>Demonstração Prática de DES</h2>
+        <p class="text-slate-300 mb-6">
+            O **DES** (Data Encryption Standard) é um algoritmo de criptografia simétrica de bloco (64 bits). Apesar de obsoleto devido ao tamanho de sua chave (56 bits), é um marco didático importante.
+        </p>
+
+        <div class="space-y-4">
+            <div>
+                <label for="entrada" class="block mb-2 text-sm font-medium">Texto de Entrada:</label>
+                <textarea id="entrada" rows="3" class="w-full p-2 bg-slate-800 rounded-md focus:ring-cyan-500 focus:border-cyan-500 border-slate-600" placeholder="Digite a mensagem a ser criptografada/decriptografada."></textarea>
+            </div>
+            
+            <div>
+                <label for="chave" class="block mb-2 text-sm font-font-medium">Chave (10 caracteres ideal):</label>
+                <input type="text" id="chave" value="chaveteste" class="w-full p-2 bg-slate-800 rounded-md focus:ring-cyan-500 focus:border-cyan-500 border-slate-600">
+            </div>
+
+            <div class="grid grid-cols-2 gap-4 pt-2">
+                <button onclick="criptografar()" class="button-with-shadow bg-cyan-600 hover:bg-cyan-500">
+                    Criptografar (Encrypt)
+                </button>
+                <button onclick="decriptografar()" class="button-with-shadow bg-blue-600 hover:bg-blue-500">
+                    Decriptografar (Decrypt)
+                </button>
+                <button onclick="limparCampos()" class="button-with-shadow bg-slate-600 hover:bg-slate-500 col-span-2">
+                    Limpar
+                </button>
+            </div>
+            
+            <div class="pt-4">
+                <label class="block mb-2 text-sm font-medium">Saída (Ciphertext / Plaintext):</label>
+                <div id="saida" class="w-full p-3 bg-slate-700 rounded-md h-24 overflow-y-auto border border-slate-600 break-words text-slate-200">
+                    (a saída aparecerá aqui)
+                </div>
+                <button onclick="copiarSaida()" class="button-with-shadow w-full mt-2 bg-slate-800 hover:bg-slate-700 text-sm">
+                    Copiar Saída
+                </button>
+            </div>
+        </div>
+
+    </section>
+
+    <footer class="des-page-footer">
+        <p>© 2024 Demonstração DES para Fins Educacionais</p>
+    </footer>
+
+    <div id="messageBox" class="fixed inset-0 bg-black bg-opacity-70 hidden justify-center items-center p-4" onclick="this.classList.add('hidden')">
+        <div class="bg-slate-700 p-6 rounded-lg shadow-xl max-w-sm w-full" onclick="event.stopPropagation()">
+            <h3 id="messageTitle" class="text-xl font-bold mb-3 text-cyan-400">Informação</h3>
+            <p id="messageText" class="text-slate-200 mb-4"></p>
+            <button onclick="document.getElementById('messageBox').classList.add('hidden')" class="w-full bg-cyan-400 text-slate-900 font-bold py-2 rounded-md hover:bg-cyan-300 transition">Fechar</button>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * Realiza a criptografia DES do texto de entrada.
+         */
+        function criptografar() {
+            const entrada = document.getElementById('entrada').value;
+            const chave = document.getElementById('chave').value;
+            const saida = document.getElementById('saida');
+
+            if (!entrada || !chave) {
+                saida.textContent = 'Erro: Campos de entrada e chave não podem estar vazios.';
+                return;
+            }
+
+            try {
+                // O CryptoJS retorna um objeto CipherParams, que deve ser serializado.
+                const ciphertext = CryptoJS.DES.encrypt(entrada, chave).toString();
+                saida.textContent = ciphertext;
+            } catch (error) {
+                console.error("Erro durante a criptografia:", error);
+                saida.textContent = 'Erro de Execução na Criptografia.';
+            }
+        }
+
+        /**
+         * Realiza a decriptografia DES do texto de saída.
+         */
+        function decriptografar() {
+            const entrada = document.getElementById('entrada').value; // Assume que o ciphertext está no campo de entrada
+            const chave = document.getElementById('chave').value;
+            const saida = document.getElementById('saida');
+
+            if (!entrada || !chave) {
+                saida.textContent = 'Erro: Campos de entrada e chave não podem estar vazios.';
+                return;
+            }
+
+            try {
+                // Tenta decriptografar. Se falhar (chave errada), retorna um objeto WordArray vazio.
+                const bytes = CryptoJS.DES.decrypt(entrada, chave);
+                const plaintext = bytes.toString(CryptoJS.enc.Utf8);
+                
+                if (plaintext === "") {
+                    // Se o plaintext for vazio, a chave provavelmente está errada ou o ciphertext é inválido
+                    saida.textContent = 'Decriptografia falhou. Chave incorreta ou Ciphertext inválido.';
+                } else {
+                    saida.textContent = plaintext;
+                }
+            } catch (error) {
+                console.error("Erro durante a decriptografia:", error);
+                saida.textContent = 'Erro de Execução na Decriptografia.';
+            }
+        }
+
+        /**
+         * Limpa os campos de entrada e saída.
+         */
+        function limparCampos() {
+            document.getElementById('entrada').value = '';
+            document.getElementById('chave').value = 'chaveteste'; // Volta para o valor padrão
+            document.getElementById('saida').textContent = '(a saída aparecerá aqui)';
+        }
+
+        /**
+         * Copia o texto da área de saída para a área de transferência.
+         */
+        function copiarSaida() {
+            const saida = document.getElementById('saida').textContent;
+            if (saida && saida !== '(a saída aparecerá aqui)') {
+                // Uso de execCommand('copy') devido a restrições de iframe
+                const tempTextArea = document.createElement('textarea');
+                tempTextArea.value = saida;
+                document.body.appendChild(tempTextArea);
+                tempTextArea.select();
+                try {
+                    document.execCommand('copy');
+                    // Substitui a mensagem de alerta por log/feedback no console
+                    console.log('Saída copiada para a área de transferência!');
+                } catch (err) {
+                    console.error('Falha ao tentar copiar o texto:', err);
+                }
+                document.body.removeChild(tempTextArea);
+            }
+        }
+    </script>
+    
+    <script src="../../JS/main.js"></script>
+</body>
+</html>
